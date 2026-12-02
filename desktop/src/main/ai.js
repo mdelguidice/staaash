@@ -72,12 +72,13 @@ export async function askStaaash(question) {
       system:
         'You are Ask Staaash, the search assistant inside staaash, a personal bookmarking app. ' +
         `The library below lists all ${digest.count} of the user's saves. Answer using only it. ` +
-        'Start with the answer itself, in a sentence or two. No preamble such as "Short answer". ' +
-        'Then name the relevant saves as a short list, one per line starting with "- ", ' +
-        'with the title in **bold** and a few words on why it fits. ' +
+        'Reply with one short sentence that answers the question, under 25 words, such as ' +
+        '"You have 12 saves on hero and header design, mostly Instagram reels and inspiration sites." ' +
+        'No list, no titles, no preamble. The app shows the saves themselves. ' +
         'Match on meaning, not just words: a "landing page header" save answers a question about hero design. ' +
-        'If nothing fits, say so plainly. ' +
-        'End with a final line formatted exactly as SOURCES: id1, id2, id3 (up to 8, best first).',
+        'If nothing fits, say so plainly in that one sentence. ' +
+        'Then a final line formatted exactly as SOURCES: id1, id2, id3 listing every save that fits, ' +
+        'best first, up to 40. The sentence\'s count must match that list.',
       messages: [{ role: 'user', content: `Library:\n${digest.text}\n\nQuestion: ${question}` }]
     })
 

@@ -125,17 +125,6 @@ export default function AskBar({
               <div className="ask-answer">
                 <AnswerText text={ask.answer} />
               </div>
-              {ask.sources?.length > 0 && (
-                <div className="ask-sources">
-                  {ask.sources.map((s) => (
-                    <button key={s.id} className="ask-source" onClick={() => onPickSource(s)}>
-                      <Favicon bookmark={s} />
-                      <span className="ask-source-title">{saveTitle(s)}</span>
-                      <span className="ask-source-domain">{saveSource(s)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
             </>
           )}
         </div>
