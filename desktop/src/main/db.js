@@ -197,14 +197,16 @@ export function addTagsToBookmarks(bookmarkIds, tagIds) {
 const SEARCH_WEIGHTS = '6, 1, 2, 5, 0.5, 5, 3, 1.5, 3, 1.5, 3'
 
 // Returns matches best-first; the renderer keeps that order while a query is active.
-export function searchBookmarks(query) {
+// Every word must match, unless `any` is set: then saves matching more of the
+// words rank higher (Ask Staaash uses that to gather candidates).
+export function searchBookmarks(query, { any = false } = {}) {
   const q = query.trim()
   if (!q) return []
   try {
     const match = q
       .split(/\s+/)
       .map((w) => `"${w.replace(/"/g, '""')}"*`)
-      .join(' ')
+      .join(any ? ' OR ' : ' ')
     const rows = db
       .prepare(`SELECT b.*,
                   (SELECT group_concat(bt.tag_id) FROM bookmark_tags bt WHERE bt.bookmark_id = b.id) AS tag_ids,

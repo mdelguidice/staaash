@@ -2,16 +2,36 @@ import { useState, useCallback, useEffect, useMemo } from 'react'
 import { SearchIcon } from './Icons.jsx'
 import Favicon from './Favicon.jsx'
 import { saveTitle, saveSource } from '../lib/format.js'
+import { looksLikeQuestion } from '../../../shared/question.js'
 
 const api = window.staaash
 
-// Heuristic: a question routes to Claude, plain keystrokes just filter.
-function looksLikeQuestion(q) {
-  const s = q.trim().toLowerCase()
-  return (
-    s.endsWith('?') ||
-    /^(what|who|when|where|why|how|which|did|do|does|is|are|can|should|find me|show me|tell me|summari[sz]e)\b/.test(
-      s
+// Claude's answer: plain lines, "- " list items, and **bold** titles.
+function AnswerText({ text }) {
+  const inline = (line) =>
+    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+    )
+  const blocks = []
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (!line) continue
+    const item = line.match(/^[-*•]\s+(.*)$/)
+    if (item) {
+      const last = blocks[blocks.length - 1]
+      if (last?.type === 'list') last.items.push(item[1])
+      else blocks.push({ type: 'list', items: [item[1]] })
+    } else blocks.push({ type: 'p', text: line })
+  }
+  return blocks.map((b, i) =>
+    b.type === 'list' ? (
+      <ul key={i}>
+        {b.items.map((t, j) => (
+          <li key={j}>{inline(t)}</li>
+        ))}
+      </ul>
+    ) : (
+      <p key={i}>{inline(b.text)}</p>
     )
   )
 }
@@ -44,14 +64,23 @@ export default function AskBar({
   onPickSource,
   tags = [],
   activeTags = [],
-  onPickTag
+  onPickTag,
+  onAskState
 }) {
   const [ask, setAsk] = useState(null) // null | {status:'thinking'|'answer'|'error', ...}
   const suggestions = useMemo(() => tagSuggestions(query, tags, activeTags), [query, tags, activeTags])
 
+  // An answer belongs to the question that asked it: editing clears it.
   useEffect(() => {
-    if (!query) setAsk(null)
+    setAsk(null)
   }, [query])
+
+  // Tell the grid what Ask is doing, so it can show the answer's saves.
+  useEffect(() => {
+    onAskState?.(
+      ask?.status === 'answer' ? { status: 'answer', ids: ask.sources.map((s) => s.id) } : ask ? { status: ask.status } : null
+    )
+  }, [ask, onAskState])
 
   const submit = useCallback(async () => {
     const q = query.trim()
@@ -93,7 +122,9 @@ export default function AskBar({
           {ask.status === 'answer' && (
             <>
               <div className="ask-panel-label">Ask Staaash</div>
-              <div className="ask-answer">{ask.answer}</div>
+              <div className="ask-answer">
+                <AnswerText text={ask.answer} />
+              </div>
               {ask.sources?.length > 0 && (
                 <div className="ask-sources">
                   {ask.sources.map((s) => (

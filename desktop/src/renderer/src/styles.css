@@ -1270,8 +1270,25 @@ select {
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--text);
-  white-space: pre-wrap;
   text-wrap: pretty;
+}
+.ask-answer p {
+  margin: 0;
+}
+.ask-answer p + p,
+.ask-answer p + ul,
+.ask-answer ul + p {
+  margin-top: 8px;
+}
+.ask-answer ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.ask-answer li + li {
+  margin-top: 4px;
+}
+.ask-answer strong {
+  font-weight: 600;
 }
 .ask-sources {
   margin-top: 12px;

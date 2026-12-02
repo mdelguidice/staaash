@@ -3,8 +3,12 @@
 // when no API key is configured (the bar falls back to plain search).
 import Anthropic from '@anthropic-ai/sdk'
 import * as db from './db.js'
+import { keywords } from '../shared/question.js'
 
-const MODEL = 'claude-opus-4-8'
+// Sonnet 5.5: fast enough for a question typed into a search bar.
+const MODEL = 'claude-sonnet-5-5'
+// If Sonnet declines a request, the API retries it on a fallback model.
+const FALLBACK = { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }
 
 function getClient() {
   const apiKey = db.getSetting('anthropic_api_key')
@@ -12,51 +16,69 @@ function getClient() {
   return new Anthropic({ apiKey })
 }
 
-// Compact library digest for grounding. Content is capped so a few hundred
-// bookmarks stay well within budget.
-function libraryDigest(bookmarks, { perItem = 400, maxItems = 300 } = {}) {
-  return bookmarks
-    .filter((b) => !b.deleted_at)
-    .slice(0, maxItems)
-    .map((b) => {
-      const bits = [
-        `id: ${b.id}`,
-        `title: ${b.title || '(untitled)'}`,
-        `domain: ${b.domain || ''}`,
-        `saved: ${(b.created_at || '').slice(0, 10)}`
-      ]
-      if (b.note) bits.push(`note: ${String(b.note).slice(0, 200)}`)
-      if (b.summary) bits.push(`summary: ${String(b.summary).slice(0, perItem)}`)
-      return bits.join(' | ')
-    })
-    .join('\n')
+const clip = (v, n) => (v ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '')
+
+// Full detail for the saves most likely to answer the question.
+function detailLine(b) {
+  const bits = [`id: ${b.id}`, `title: ${clip(b.title, 160) || '(untitled)'}`]
+  if (b.domain) bits.push(`source: ${b.domain}`)
+  if (b.tags_text) bits.push(`tags: ${clip(b.tags_text, 120)}`)
+  if (b.note) bits.push(`note: ${clip(b.note, 200)}`)
+  if (b.summary) bits.push(`summary: ${clip(b.summary, 300)}`)
+  if (b.ai_description) bits.push(`description: ${clip(b.ai_description, 400)}`)
+  if (b.good_for) bits.push(`good for: ${clip(b.good_for, 120)}`)
+  if (b.layout_type) bits.push(`layout: ${clip(b.layout_type, 60)}`)
+  return bits.join(' | ')
+}
+
+// One short line for everything else, so Claude still sees the whole library.
+function briefLine(b) {
+  const bits = [`id: ${b.id}`, clip(b.title, 100) || '(untitled)']
+  if (b.tags_text) bits.push(`tags: ${clip(b.tags_text, 60)}`)
+  return bits.join(' | ')
+}
+
+const DETAILED = 100
+
+// The saves most likely to matter, ranked by how many of the question's
+// meaningful words they match, then the rest of the library in brief.
+function libraryDigest(question) {
+  const live = (b) => !b.deleted_at
+  const words = keywords(question)
+  const ranked = words.length ? db.searchBookmarks(words.join(' '), { any: true }).filter(live) : []
+  const top = ranked.slice(0, DETAILED)
+  const topIds = new Set(top.map((b) => b.id))
+  const rest = db.listBookmarks().filter((b) => live(b) && !topIds.has(b.id))
+  return {
+    count: top.length + rest.length,
+    text:
+      (top.length ? `Closest matches:\n${top.map(detailLine).join('\n')}\n\n` : '') +
+      `${top.length ? 'Everything else' : 'The library'}:\n${rest.map(briefLine).join('\n')}`
+  }
 }
 
 export async function askStaaash(question) {
   const client = getClient()
   if (!client) return { ok: false, reason: 'no-key' }
 
-  // Narrow with local FTS first; fall back to the whole library digest.
-  const hits = db.searchBookmarks(question)
-  const pool = hits.length >= 3 ? hits : db.listBookmarks()
-  const digest = libraryDigest(pool)
+  const digest = libraryDigest(question)
 
   try {
-    const response = await client.messages.create({
+    const response = await client.beta.messages.create({
       model: MODEL,
-      max_tokens: 1500,
+      max_tokens: 4000,
+      output_config: { effort: 'low' },
+      ...FALLBACK,
       system:
         'You are Ask Staaash, the search assistant inside staaash, a personal bookmarking app. ' +
-        'Answer questions about the user\'s saved bookmarks using ONLY the library digest provided. ' +
-        'Be brief and direct — a sentence or two, then the matches. ' +
-        'When you reference specific bookmarks, list their ids on a final line formatted exactly as ' +
-        'SOURCES: id1, id2, id3 (up to 6). If nothing in the library is relevant, say so plainly.',
-      messages: [
-        {
-          role: 'user',
-          content: `Library digest:\n${digest}\n\nQuestion: ${question}`
-        }
-      ]
+        `The library below lists all ${digest.count} of the user's saves. Answer using only it. ` +
+        'Start with the answer itself, in a sentence or two. No preamble such as "Short answer". ' +
+        'Then name the relevant saves as a short list, one per line starting with "- ", ' +
+        'with the title in **bold** and a few words on why it fits. ' +
+        'Match on meaning, not just words: a "landing page header" save answers a question about hero design. ' +
+        'If nothing fits, say so plainly. ' +
+        'End with a final line formatted exactly as SOURCES: id1, id2, id3 (up to 8, best first).',
+      messages: [{ role: 'user', content: `Library:\n${digest.text}\n\nQuestion: ${question}` }]
     })
 
     if (response.stop_reason === 'refusal') return { ok: false, reason: 'refused' }
@@ -89,9 +111,12 @@ export async function suggestCollection(bookmark) {
   if (!collections.length) return null
 
   const names = collections.map((c) => c.name).join(', ')
-  const response = await client.messages.create({
+  const response = await client.beta.messages.create({
     model: MODEL,
-    max_tokens: 50,
+    max_tokens: 256,
+    // A one-word pick: no thinking needed.
+    thinking: { type: 'between_tools' },
+    ...FALLBACK,
     system:
       'You classify a bookmark into one of the user\'s collections. ' +
       'Reply with exactly one collection name from the list, or NONE if no collection clearly fits. ' +

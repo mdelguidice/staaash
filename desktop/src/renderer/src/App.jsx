@@ -5,6 +5,7 @@ import Gallery from './components/Gallery.jsx'
 import ListView from './components/ListView.jsx'
 import Drawer from './components/Drawer.jsx'
 import AskBar from './components/AskBar.jsx'
+import { looksLikeQuestion, keywords } from '../../shared/question.js'
 import BulkBar from './components/BulkBar.jsx'
 import { CaptureModal, SettingsModal, ShortcutsOverlay, InstagramImportModal } from './components/Overlays.jsx'
 import EmptyState from './components/EmptyState.jsx'
@@ -47,6 +48,8 @@ export default function App() {
   const [layout, setLayout] = useState('gallery')
   const [query, setQuery] = useState('')
   const [searchIds, setSearchIds] = useState(null)
+  // What Ask Staaash is doing: null, { status: 'thinking' | 'error' }, or { status: 'answer', ids }
+  const [askState, setAskState] = useState(null)
   const [focusedIndex, setFocusedIndex] = useState(-1)
   const [selection, setSelection] = useState([])
   const [drawerId, setDrawerId] = useState(null)
@@ -128,7 +131,13 @@ export default function App() {
       setSearchIds(null)
       return
     }
-    api['bookmarks:search'](query).then((rows) => {
+    // A question searches its meaningful words, not "what did we save about".
+    const words = looksLikeQuestion(query) ? keywords(query).join(' ') : query
+    if (!words.trim()) {
+      setSearchIds(new Map())
+      return
+    }
+    api['bookmarks:search'](words).then((rows) => {
       // id -> position in the best-first result list
       if (!cancelled) setSearchIds(new Map(rows.map((r, i) => [r.id, i])))
     })
@@ -138,6 +147,11 @@ export default function App() {
   }, [query])
 
   const items = useMemo(() => {
+    // An answer from Ask Staaash: show the saves it named, best first.
+    if (askState?.status === 'answer' && askState.ids.length) {
+      const byId = new Map(bookmarks.map((b) => [b.id, b]))
+      return askState.ids.map((id) => byId.get(id)).filter((b) => b && !b.deleted_at)
+    }
     let list = bookmarks.filter((b) => inView(b, view))
     if (activeTags.length) {
       list = list.filter((b) => activeTags.every((t) => (b.tags || []).includes(t)))
@@ -147,7 +161,7 @@ export default function App() {
       list = list.filter((b) => searchIds.has(b.id)).sort((a, b) => searchIds.get(a.id) - searchIds.get(b.id))
     }
     return list
-  }, [bookmarks, view, activeTags, searchIds])
+  }, [bookmarks, view, activeTags, searchIds, askState])
 
   useEffect(() => {
     setFocusedIndex((i) => (items.length ? Math.min(Math.max(i, -1), items.length - 1) : -1))
@@ -460,7 +474,13 @@ export default function App() {
 
         <div className="content" role="region" aria-label={`${title} bookmarks`}>
           {items.length === 0 ? (
-            <EmptyState view={view} query={query} onNew={openCapture} />
+            <EmptyState
+              view={view}
+              query={query}
+              question={looksLikeQuestion(query)}
+              asking={askState?.status === 'thinking'}
+              onNew={openCapture}
+            />
           ) : layout === 'gallery' ? (
             <Gallery
               items={items}
@@ -495,6 +515,7 @@ export default function App() {
           onQuery={setQuery}
           resultCount={items.length}
           onPickSource={(b) => setDrawerId(b.id)}
+          onAskState={setAskState}
           tags={tags}
           activeTags={activeTags}
           onPickTag={(id) => {

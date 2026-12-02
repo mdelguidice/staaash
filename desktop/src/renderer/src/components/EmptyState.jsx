@@ -1,9 +1,15 @@
 import { ChestIcon } from './Icons.jsx'
 
-export default function EmptyState({ view, query, onNew }) {
+export default function EmptyState({ view, query, question, asking, onNew }) {
   let heading = 'Nothing staaashed yet'
   let sub = 'Press N to save your first link, or drag one in.'
-  if (query) {
+  if (asking) {
+    heading = 'Asking staaash'
+    sub = 'Claude is reading your library. The answer appears below.'
+  } else if (query && question) {
+    heading = 'No word matches'
+    sub = 'Press Return and Claude will look through your whole library.'
+  } else if (query) {
     heading = 'No matches'
     sub = 'Nothing in your staaash matches that. Try different words.'
   } else if (view.type === 'library') {
