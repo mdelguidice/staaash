@@ -13,6 +13,6 @@ Live app is `desktop/` (Electron ~42.1, pinned: don't bump). The visual-diff har
 
 ## What is next
 
-- Phase 3 is built and pushed; Mike tests it next (steps: `docs/phase-3-phone-inbox-plan.md` "Mike's test"). Fix what it turns up before moving on. Tests: `cd mcp && npm test` 48, `cd worker && npm test` 15. Open risk: the 2-minute merge window joins unrelated link-only and image-only shares.
+- Phase 3 is built and pushed; Mike tests it next (steps: `docs/phase-3-phone-inbox-plan.md` "Mike's test"). Fix what it turns up before moving on. Tests: `cd mcp && npm test` 48, `cd worker && npm test` 15. Open question for Mike: the 2-minute merge window joins unrelated link-only and image-only shares; keep auto-merge or have the phone ask "Add to your last save?".
 - Then the design overhaul (Mike, 2026-11-25), which includes the drawer frame strip and designing cards/drawer for image-only saves.
 - Then phase 4 (vision pass, pilot schema; flag medium-confidence labels, where all 3 pilot misses were).
