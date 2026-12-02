@@ -516,6 +516,7 @@ export default function App() {
           resultCount={items.length}
           onPickSource={(b) => setDrawerId(b.id)}
           onAskState={setAskState}
+          escBlocked={!!(drawerId || capture || settingsOpen || shortcutsOpen)}
           tags={tags}
           activeTags={activeTags}
           onPickTag={(id) => {

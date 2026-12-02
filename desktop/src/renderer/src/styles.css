@@ -1258,6 +1258,29 @@ select {
     transform: translateX(-50%) translateY(0);
   }
 }
+.ask-close,
+.ask-clear {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-dim);
+  transition: color var(--dur-micro) ease, background var(--dur-micro) ease;
+}
+.ask-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.ask-close:hover,
+.ask-close:focus-visible,
+.ask-clear:hover,
+.ask-clear:focus-visible {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+}
 .ask-panel-label {
   font-size: 11px;
   font-weight: 600;
@@ -1265,6 +1288,7 @@ select {
   text-transform: uppercase;
   color: var(--ask-blue-text);
   margin-bottom: 8px;
+  padding-right: 32px;
 }
 .ask-answer {
   font-size: 13.5px;

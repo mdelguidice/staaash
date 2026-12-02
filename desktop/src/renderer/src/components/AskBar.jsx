@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
-import { SearchIcon } from './Icons.jsx'
+import { SearchIcon, XIcon } from './Icons.jsx'
 import Favicon from './Favicon.jsx'
 import { saveTitle, saveSource } from '../lib/format.js'
 import { looksLikeQuestion } from '../../../shared/question.js'
@@ -65,15 +65,33 @@ export default function AskBar({
   tags = [],
   activeTags = [],
   onPickTag,
-  onAskState
+  onAskState,
+  escBlocked = false
 }) {
   const [ask, setAsk] = useState(null) // null | {status:'thinking'|'answer'|'error', ...}
+  // Closing the answer keeps the search and the grid; "Show answer" brings it back.
+  const [hidden, setHidden] = useState(false)
+  const panelOpen = !!ask && !hidden
   const suggestions = useMemo(() => tagSuggestions(query, tags, activeTags), [query, tags, activeTags])
 
   // An answer belongs to the question that asked it: editing clears it.
   useEffect(() => {
     setAsk(null)
   }, [query])
+
+  // Escape closes the answer first; the next Escape clears the search (App).
+  // A drawer or dialog on top owns Escape, so the answer waits.
+  useEffect(() => {
+    if (!panelOpen || escBlocked) return
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      e.preventDefault()
+      setHidden(true)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [panelOpen, escBlocked])
 
   // Tell the grid what Ask is doing, so it can show the answer's saves.
   useEffect(() => {
@@ -93,6 +111,7 @@ export default function AskBar({
       })
       return
     }
+    setHidden(false)
     setAsk({ status: 'thinking' })
     const res = await api['ask:question'](q)
     if (res.ok) {
@@ -110,8 +129,11 @@ export default function AskBar({
 
   return (
     <>
-      {ask && (
+      {panelOpen && (
         <div className="ask-panel" role="region" aria-live="polite" aria-label="Ask Staaash answer">
+          <button type="button" className="ask-close" onClick={() => setHidden(true)} aria-label="Close answer" title="Close (Esc)">
+            <XIcon size={12} />
+          </button>
           {ask.status === 'thinking' && (
             <div className="ask-thinking">
               <span className="ask-orb" />
@@ -177,6 +199,25 @@ export default function AskBar({
               {i === 0 && <span className="ask-tag-suggest-key" aria-hidden="true">↵</span>}
             </button>
           ))}
+          {ask && hidden && (
+            <button type="button" className="ask-tag-suggest" onClick={() => setHidden(false)}>
+              <span className="ask-tag-suggest-name">Show answer</span>
+            </button>
+          )}
+          {query && (
+            <button
+              type="button"
+              className="ask-clear"
+              onClick={() => {
+                onQuery('')
+                inputRef.current?.focus()
+              }}
+              aria-label="Clear search"
+              title="Clear search"
+            >
+              <XIcon size={12} />
+            </button>
+          )}
           {query && (
             <span className="kbd" style={{ border: 'none' }}>
               {resultCount} match{resultCount === 1 ? '' : 'es'}
