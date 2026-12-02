@@ -1,9 +1,10 @@
-import { FilterIcon, PlusIcon, SunIcon } from './Icons.jsx'
+import { FilterIcon, PlusIcon, SunIcon, MoonIcon } from './Icons.jsx'
 
 export default function Topbar({
   title,
   count,
   layout,
+  theme,
   sidebarCollapsed,
   onToggleSidebar,
   onLayout,
@@ -16,6 +17,7 @@ export default function Topbar({
         className={`tb-collapse${sidebarCollapsed ? ' is-collapsed' : ''}`}
         onClick={onToggleSidebar}
         aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+        title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
         style={sidebarCollapsed ? { marginLeft: 62 } : undefined}
       >
         <span className="tb-collapse-glyph" aria-hidden="true">
@@ -26,7 +28,7 @@ export default function Topbar({
       <div className="tb-title">
         <h1>{title}</h1>
         <span className="tb-sub">
-          • {count} bookmark{count === 1 ? '' : 's'}
+          • {count.toLocaleString()} bookmark{count === 1 ? '' : 's'}
         </span>
         <button className="tb-filter" aria-label="Filter">
           <FilterIcon size={18} />
@@ -57,8 +59,13 @@ export default function Topbar({
         New
       </button>
 
-      <button className="tb-icon-btn" onClick={onTheme} aria-label="Toggle theme">
-        <SunIcon size={16} />
+      <button
+        className="tb-icon-btn"
+        onClick={onTheme}
+        aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+        title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+      >
+        {theme === 'light' ? <MoonIcon size={16} /> : <SunIcon size={16} />}
       </button>
     </header>
   )

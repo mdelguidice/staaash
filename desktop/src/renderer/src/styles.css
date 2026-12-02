@@ -32,6 +32,23 @@
   --danger: #e5484d;
   --focus-ring: rgba(245, 255, 225, 0.5);
 
+  /* Readable secondary text (hints, empty-state lines, field labels): 5.8:1 on
+     --surface. --text-dim and --muted are Figma-pinned and stay as drawn. */
+  --text-secondary: rgba(245, 255, 225, 0.55);
+  --hover: rgba(246, 243, 243, 0.04);
+  /* Small chrome: segmented control, key caps, the Ask bar's inline buttons */
+  --chrome-fill: rgba(32, 30, 30, 0.64);
+  --chrome-fill-hover: rgba(46, 44, 44, 0.7);
+  --chrome-line: rgba(250, 255, 230, 0.1);
+  --chrome-line-strong: rgba(250, 255, 230, 0.22);
+  --chrome-text: #b6b6bc;
+  --chrome-text-strong: #ededf0;
+  --chrome-glyph: rgba(250, 255, 230, 0.8);
+  --status-text: #e0e0e0;
+  --ask-bar-bg: rgba(32, 30, 30, 0.92);
+  --panel-bg: rgba(18, 18, 21, 0.94);
+  --overlay-bg: rgba(14, 14, 16, 0.82);
+
   --radius-card: 16px;
   --radius-ui: 10px;
   --radius-pill: 999px;
@@ -63,6 +80,22 @@
   --ask-blue-bg: rgba(93, 118, 210, 0.14);
   --ask-blue-text: #3c56b4;
   --focus-ring: rgba(16, 16, 20, 0.5);
+  --border-faint: #e4e4e0;
+  --text-dim: #6f6f68;
+  --text-secondary: #6f6f68;
+  --badge-bg: rgba(16, 16, 20, 0.06);
+  --hover: rgba(16, 16, 20, 0.05);
+  --chrome-fill: var(--surface);
+  --chrome-fill-hover: var(--surface-2);
+  --chrome-line: var(--border);
+  --chrome-line-strong: #c4c4bf;
+  --chrome-text: #5c5c56;
+  --chrome-text-strong: var(--text-bright);
+  --chrome-glyph: var(--text);
+  --status-text: var(--text);
+  --ask-bar-bg: rgba(255, 255, 255, 0.94);
+  --panel-bg: rgba(255, 255, 255, 0.96);
+  --overlay-bg: rgba(242, 242, 240, 0.86);
 }
 
 * {
@@ -217,7 +250,7 @@ select {
   margin-top: 8px;
 }
 .sb-row:hover {
-  background: rgba(246, 243, 243, 0.04);
+  background: var(--hover);
 }
 .sb-row .sb-ico {
   width: 16px;
@@ -307,6 +340,10 @@ select {
 .sb-newitem {
   padding: 2px 4px;
 }
+.sb-newitem input:focus-visible {
+  outline: none;
+  border-color: var(--focus-ring);
+}
 
 /* Sidebar tags */
 .sb-tags {
@@ -371,7 +408,7 @@ select {
   opacity: 0.85;
 }
 .sb-shortcuts:hover {
-  background: rgba(246, 243, 243, 0.04);
+  background: var(--hover);
 }
 .sb-status {
   display: flex;
@@ -387,7 +424,7 @@ select {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  background: rgba(246, 243, 243, 0.04);
+  background: var(--hover);
   padding: 7px 10px;
   border-radius: var(--radius-pill);
 }
@@ -406,7 +443,7 @@ select {
   text-overflow: ellipsis;
   font-size: 10px;
   letter-spacing: 0.4px;
-  color: #e0e0e0;
+  color: var(--status-text);
   font-variant-numeric: tabular-nums;
 }
 .sb-status button {
@@ -456,11 +493,11 @@ select {
   transition: background-color var(--dur-micro) ease;
 }
 .tb-collapse:hover {
-  background: rgba(246, 243, 243, 0.05);
+  background: var(--hover);
 }
 .tb-collapse-glyph {
   display: flex;
-  border: 1px solid rgba(245, 255, 225, 0.85);
+  border: 1px solid var(--chrome-glyph);
   border-radius: 4px;
   padding: 2px;
 }
@@ -468,7 +505,7 @@ select {
   width: 6px;
   height: 8px;
   border-radius: 2px;
-  background: rgba(250, 255, 230, 0.8);
+  background: var(--chrome-glyph);
 }
 .tb-collapse-glyph span + span {
   background: transparent;
@@ -477,7 +514,7 @@ select {
   background: transparent;
 }
 .tb-collapse.is-collapsed .tb-collapse-glyph span + span {
-  background: rgba(250, 255, 230, 0.8);
+  background: var(--chrome-glyph);
 }
 .tb-title {
   display: flex;
@@ -591,13 +628,13 @@ select {
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: rgba(32, 30, 30, 0.64);
+  background: var(--chrome-fill);
   color: var(--text-dim);
   transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
 }
 .tb-icon-btn:hover {
   color: var(--text);
-  background: rgba(46, 44, 44, 0.7);
+  background: var(--chrome-fill-hover);
 }
 
 /* ── Content / gallery ── */
@@ -1103,7 +1140,7 @@ select {
 }
 .empty p {
   margin-top: 8px;
-  color: var(--muted-2);
+  color: var(--text-secondary);
   font-size: 13.5px;
 }
 
@@ -1138,7 +1175,7 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(32, 30, 30, 0.92);
+  background: var(--ask-bar-bg);
   border: 1px solid var(--border-faint);
   border-radius: 16px;
   /* Figma frame is 48 tall with the chip inset 12px on every side, and its
@@ -1180,7 +1217,7 @@ select {
   outline: none;
 }
 .ask:focus-within {
-  border-color: rgba(250, 255, 230, 0.14);
+  border-color: var(--chrome-line-strong);
 }
 .kbd {
   flex: none;
@@ -1188,11 +1225,18 @@ select {
   gap: 4px;
   font-size: 12px;
   line-height: 12px;
-  color: #b6b6bc;
-  border: 1px solid rgba(250, 255, 230, 0.1);
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
   border-radius: 6px;
   padding: 6px 7px;
-  background: rgba(32, 30, 30, 0.64);
+  background: var(--chrome-fill);
+}
+
+/* Live match count beside the key cap: same metrics, no frame */
+.ask-count {
+  border-color: transparent;
+  background: none;
+  font-variant-numeric: tabular-nums;
 }
 
 /* "Filter by tag" offer inside the bar, shown when the typed words name a tag.
@@ -1205,20 +1249,20 @@ select {
   max-width: 220px;
   font-size: 12px;
   line-height: 12px;
-  color: #b6b6bc;
-  border: 1px solid rgba(250, 255, 230, 0.1);
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
   border-radius: 6px;
   padding: 5px 7px;
-  background: rgba(32, 30, 30, 0.64);
+  background: var(--chrome-fill);
   transition: color var(--dur-micro) ease, border-color var(--dur-micro) ease;
 }
 .ask-tag-suggest:hover,
 .ask-tag-suggest:focus-visible {
-  color: #ededf0;
-  border-color: rgba(250, 255, 230, 0.22);
+  color: var(--chrome-text-strong);
+  border-color: var(--chrome-line-strong);
 }
 .ask-tag-suggest-name {
-  color: #ededf0;
+  color: var(--chrome-text-strong);
   font-weight: 500;
   min-width: 0;
   white-space: nowrap;
@@ -1238,7 +1282,7 @@ select {
   width: min(620px, calc(100% - 56px));
   max-height: 46vh;
   overflow-y: auto;
-  background: rgba(18, 18, 21, 0.94);
+  background: var(--panel-bg);
   backdrop-filter: blur(18px);
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -1279,7 +1323,7 @@ select {
 .ask-clear:hover,
 .ask-clear:focus-visible {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--chrome-fill-hover);
 }
 .ask-panel-label {
   font-size: 11px;
@@ -1346,13 +1390,13 @@ select {
 .ask-source-domain {
   flex: none;
   font-size: 12px;
-  color: var(--muted-2);
+  color: var(--text-secondary);
 }
 .ask-thinking {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--muted-2);
+  color: var(--text-secondary);
   font-size: 13px;
 }
 .ask-orb {
@@ -1410,6 +1454,23 @@ select {
 }
 .bulkbar button.bulk-danger {
   color: var(--danger);
+}
+.bulkbar button.bulk-danger.is-confirming {
+  background: var(--danger);
+  color: #fff;
+}
+.bulkbar button:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+/* Tag picker rises out of the bar instead of dropping from a drawer header */
+.bulk-menu {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 8px);
+  left: 60px;
+  max-height: 280px;
+  overflow-y: auto;
 }
 
 /* ── Drawer — Stripe-style floating sheet ──
@@ -1976,6 +2037,9 @@ select {
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
   animation: modal-in var(--dur-big) var(--ease-out);
 }
+.modal:focus-visible {
+  outline: none;
+}
 @keyframes modal-in {
   from { opacity: 0; transform: translateY(12px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1989,11 +2053,12 @@ select {
 .modal .field {
   margin-bottom: 12px;
 }
-.modal label {
+.modal label,
+.modal .modal-label {
   display: block;
   font-size: 12px;
   font-weight: 500;
-  color: var(--muted-2);
+  color: var(--text-secondary);
   margin-bottom: 6px;
 }
 .modal input[type='text'],
@@ -2020,7 +2085,7 @@ select {
 }
 .modal-hint {
   font-size: 12px;
-  color: var(--muted-2);
+  color: var(--text-secondary);
   margin-top: 8px;
 }
 .modal-row {
@@ -2050,7 +2115,7 @@ select {
   inset: 12px;
   border: 2px dashed var(--muted-2);
   border-radius: 22px;
-  background: rgba(14, 14, 16, 0.82);
+  background: var(--overlay-bg);
   backdrop-filter: blur(6px);
   z-index: 100;
   display: grid;

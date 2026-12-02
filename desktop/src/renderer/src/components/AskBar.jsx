@@ -219,8 +219,8 @@ export default function AskBar({
             </button>
           )}
           {query && (
-            <span className="kbd" style={{ border: 'none' }}>
-              {resultCount} match{resultCount === 1 ? '' : 'es'}
+            <span className="kbd ask-count">
+              {resultCount.toLocaleString()} match{resultCount === 1 ? '' : 'es'}
             </span>
           )}
           <span className="kbd">⌘ /</span>

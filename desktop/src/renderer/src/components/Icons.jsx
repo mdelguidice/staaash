@@ -112,6 +112,12 @@ export const SunIcon = (p) => (
   </I>
 )
 
+export const MoonIcon = (p) => (
+  <I {...p}>
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+  </I>
+)
+
 export const ExtLinkIcon = (p) => (
   <I {...p}>
     <path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5" />

@@ -70,14 +70,14 @@ export default function Sidebar({
             >
               <Icon className="sb-ico" size={17} />
               <span className="sb-row-name">{name}</span>
-              {key !== 'trash' || count > 0 ? <span className="sb-count">{count}</span> : null}
+              {key !== 'trash' || count > 0 ? <span className="sb-count">{(count ?? 0).toLocaleString()}</span> : null}
             </button>
           )
         })}
 
         <div className="sb-label">
           <span>Collections</span>
-          <button aria-label="New collection" onClick={() => setNewCollection('')}>
+          <button aria-label="New collection" title="New collection" onClick={() => setNewCollection('')}>
             <PlusIcon size={13} />
           </button>
         </div>
@@ -92,7 +92,7 @@ export default function Sidebar({
             >
               <span className="sb-dot" style={{ background: c.color || hashColor(c.id) }} />
               <span className="sb-row-name">{c.name}</span>
-              <span className="sb-count">{c.count}</span>
+              <span className="sb-count">{(c.count ?? 0).toLocaleString()}</span>
             </button>
           )
         })}
@@ -127,7 +127,7 @@ export default function Sidebar({
         <div className="sb-label">
           <span>Tags</span>
           <span style={{ display: 'flex', gap: 2 }}>
-            <button aria-label="New tag" onClick={() => setNewTag('')}>
+            <button aria-label="New tag" title="New tag" onClick={() => setNewTag('')}>
               <PlusIcon size={13} />
             </button>
             <button
@@ -193,9 +193,9 @@ export default function Sidebar({
         <div className="sb-status">
           <span className="sb-status-pill">
             <span className="sb-status-dot" aria-hidden="true" />
-            <span className="sb-status-text">Stored locally · {savedCount} saved</span>
+            <span className="sb-status-text">Stored locally · {savedCount.toLocaleString()} saved</span>
           </span>
-          <button aria-label="Open settings" onClick={onOpenSettings}>
+          <button aria-label="Open settings" title="Settings (⌘,)" onClick={onOpenSettings}>
             <SlidersIcon size={16} />
           </button>
         </div>

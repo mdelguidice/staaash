@@ -1,9 +1,51 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { saveTitle } from '../lib/format.js'
 
 const api = window.staaash
 
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'
+
+// Every dialog owns Escape (ahead of the drawer and the Ask bar underneath),
+// keeps Tab inside itself, and hands focus back to whatever opened it.
 function Scrim({ onClose, children, label }) {
+  const ref = useRef(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  // Read during the first render, before a child's autoFocus moves focus.
+  const openerRef = useRef(undefined)
+  if (openerRef.current === undefined) openerRef.current = document.activeElement
+
+  useEffect(() => {
+    const opener = openerRef.current
+    const box = ref.current
+    if (!box.contains(document.activeElement)) box.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        closeRef.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = [...box.querySelectorAll(FOCUSABLE)]
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      if (opener && document.contains(opener)) opener.focus?.()
+    }
+  }, [])
+
   return (
     <div
       className="modal-scrim"
@@ -11,7 +53,7 @@ function Scrim({ onClose, children, label }) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="modal" role="dialog" aria-label={label}>
+      <div ref={ref} className="modal" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
         {children}
       </div>
     </div>
@@ -200,7 +242,7 @@ export function SettingsModal({ onClose, showToast }) {
       </div>
 
       <div className="field">
-        <label>Thumbnails</label>
+        <span className="modal-label">Thumbnails</span>
         <div className="modal-row">
           <button className="btn" onClick={startRescan} disabled={!!rescan}>
             {rescan
@@ -217,7 +259,7 @@ export function SettingsModal({ onClose, showToast }) {
       </div>
 
       <div className="field">
-        <label>Data</label>
+        <span className="modal-label">Data</span>
         <div className="modal-row">
           <button className="btn" onClick={() => api['data:export-json']()}>
             Export JSON
@@ -241,6 +283,9 @@ export function SettingsModal({ onClose, showToast }) {
       </div>
 
       <div className="modal-actions">
+        <button className="btn" onClick={onClose}>
+          Cancel
+        </button>
         <button
           className="btn btn-primary"
           onClick={async () => {

@@ -63,6 +63,7 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const askInputRef = useRef(null)
   const toastTimer = useRef(null)
+  const deleteArm = useRef(null) // { id, at } — first D on a trashed save
 
   const showToast = useCallback((msg) => {
     clearTimeout(toastTimer.current)
@@ -290,12 +291,11 @@ export default function App() {
     const onKey = (e) => {
       const tag = document.activeElement?.tagName
       const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
-      const anyModal = capture || settingsOpen || shortcutsOpen
+      // Dialogs own Escape themselves (Overlays.jsx Scrim).
+      const anyModal = capture || settingsOpen || shortcutsOpen || igImportOpen
 
       if (e.key === 'Escape') {
-        if (shortcutsOpen) return setShortcutsOpen(false)
-        if (settingsOpen) return setSettingsOpen(false)
-        if (capture) return setCapture(null)
+        if (anyModal) return
         if (drawerId) return // the sheet owns Escape and animates its own dismissal
         if (selection.length) return setSelection([])
         if (query) {
@@ -350,7 +350,18 @@ export default function App() {
           break
         case 'd':
         case 'D':
-          if (focused) trashBookmark(focused)
+          if (!focused) break
+          // In Trash, D deletes for good: it takes a second press within 3s.
+          if (focused.deleted_at) {
+            const armed = deleteArm.current
+            if (armed?.id !== focused.id || Date.now() - armed.at > 3000) {
+              deleteArm.current = { id: focused.id, at: Date.now() }
+              showToast('Press D again to delete forever')
+              break
+            }
+            deleteArm.current = null
+          }
+          trashBookmark(focused)
           break
         case 'n':
         case 'N':
@@ -380,8 +391,10 @@ export default function App() {
     capture,
     settingsOpen,
     shortcutsOpen,
+    igImportOpen,
     selection.length,
     query,
+    showToast,
     openBookmark,
     toggleFavorite,
     archiveToggle,
@@ -516,7 +529,7 @@ export default function App() {
           resultCount={items.length}
           onPickSource={(b) => setDrawerId(b.id)}
           onAskState={setAskState}
-          escBlocked={!!(drawerId || capture || settingsOpen || shortcutsOpen)}
+          escBlocked={!!(drawerId || capture || settingsOpen || shortcutsOpen || igImportOpen)}
           tags={tags}
           activeTags={activeTags}
           onPickTag={(id) => {
