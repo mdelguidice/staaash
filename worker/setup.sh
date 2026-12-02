@@ -18,12 +18,17 @@ say "1/6  Installing tools"
 npm ci --no-audit --no-fund >/dev/null
 
 say "2/6  Checking you're logged in to Cloudflare"
-if $W whoami 2>&1 | grep -qi "not authenticated"; then
+if ! $W whoami 2>&1 | grep -qi "you are logged in"; then
   $W login
 fi
 
 say "3/6  Database and image bucket"
-DB_ID=$($W d1 list --json 2>/dev/null | node -e '
+if ! DBS=$($W d1 list --json 2>&1); then
+  echo "$DBS" | tail -15
+  echo "Couldn't list your Cloudflare databases (error above)."
+  exit 1
+fi
+DB_ID=$(echo "$DBS" | node -e '
   let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
     const db = JSON.parse(s).find(d => d.name === process.argv[1]); console.log(db ? db.uuid : "")
   })' "$DB_NAME")
