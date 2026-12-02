@@ -23,8 +23,9 @@ if ! $W whoami 2>&1 | grep -qi "you are logged in"; then
 fi
 
 say "3/6  Database and image bucket"
-if ! DBS=$($W d1 list --json 2>&1); then
-  echo "$DBS" | tail -15
+ERR=$(mktemp)
+if ! DBS=$($W d1 list --json 2>"$ERR"); then
+  tail -15 "$ERR"
   echo "Couldn't list your Cloudflare databases (error above)."
   exit 1
 fi
