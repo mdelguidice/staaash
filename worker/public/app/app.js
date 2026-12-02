@@ -137,8 +137,11 @@ async function draftView(id) {
           await store.put({ ...d, note: note.value.trim(), status: 'queued' })
           const r = await send()
           urls.forEach(URL.revokeObjectURL)
-          if (r.sent.includes(d.id)) return done('Saved', 'It’ll be on your Mac the next time staaash syncs.')
-          if (r.failed.includes(d.id)) return home()
+          // Check the phone's own queue too: another send (Chrome's background
+          // sync) may have delivered this one while ours was running.
+          const left = await store.get(d.id)
+          if (!left || r.sent.includes(d.id)) return done('Saved', 'It’ll be on your Mac the next time staaash syncs.')
+          if (left.status === 'failed' || r.failed.includes(d.id)) return home()
           done('Queued', 'No connection right now. It’ll send by itself when you’re back online.')
         }
       },

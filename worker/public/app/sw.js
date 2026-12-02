@@ -71,11 +71,18 @@ async function receiveShare(request) {
   return Response.redirect(`/app/?draft=${encodeURIComponent(draft.id)}`, 303)
 }
 
-async function flushAndTell() {
-  const r = await flushQueue()
-  const clients = await self.clients.matchAll({ includeUncontrolled: true })
-  for (const c of clients) c.postMessage({ type: 'flushed', ...r })
-  return r
+// One send at a time. Saving fires both a background sync and a message, and
+// two sends running at once each posted the same share.
+let running = Promise.resolve()
+function flushAndTell() {
+  const run = running.catch(() => {}).then(async () => {
+    const r = await flushQueue()
+    const clients = await self.clients.matchAll({ includeUncontrolled: true })
+    for (const c of clients) c.postMessage({ type: 'flushed', ...r })
+    return r
+  })
+  running = run
+  return run
 }
 
 self.addEventListener('message', (event) => {
