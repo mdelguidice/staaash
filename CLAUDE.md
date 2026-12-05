@@ -1,6 +1,6 @@
 # staaash
 
-Live app is `desktop/` (Electron ~42.1, pinned: don't bump). The visual-diff harness was removed on 2026-11-24 (unreliable, slow, token-heavy); check UI changes in the running app. In a cloud session it runs headless: `npm ci`, `node node_modules/electron/install.js`, delete `node_modules/better-sqlite3/build` and rerun `node scripts/fetch-sqlite-prebuild.mjs`, `npx electron-vite build`, then drive `node_modules/electron/dist/electron . --no-sandbox --disable-gpu` under `xvfb-run` with Playwright's `_electron`; `XDG_CONFIG_HOME` points it at a throwaway library. `mcp/` is a read-only MCP server with its own `node_modules` (Node ABI, not Electron's).
+Live app is `desktop/` (Electron ~42.1, pinned: don't bump). The visual-diff harness was removed on 2026-11-24 (unreliable, slow, token-heavy); check UI changes in the running app. In a cloud session it runs headless: `npm ci` (its postinstall now replaces better-sqlite3's Node-ABI binary with the Electron one, stamped by version; before 2026-12-05 a fresh clone packaged the Node one and the app wouldn't open), `node node_modules/electron/install.js`, `npx electron-vite build`, then drive `node_modules/electron/dist/electron . --no-sandbox --disable-gpu` under `xvfb-run` with Playwright's `_electron`; `XDG_CONFIG_HOME` points it at a throwaway library. `mcp/` is a read-only MCP server with its own `node_modules` (Node ABI, not Electron's).
 
 ## State
 
