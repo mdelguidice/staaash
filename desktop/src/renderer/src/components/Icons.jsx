@@ -83,6 +83,31 @@ export const PlusIcon = (p) => (
   </I>
 )
 
+/**
+ * The two "+"s the comp actually draws. Both are plusses, but Figma gives them
+ * different grids and different drawn sizes, so neither is PlusIcon rescaled:
+ * sizing a 24-grid glyph by its box drew them at roughly half the comp's mark.
+ * PlusIcon above keeps serving the drawer, which the comp doesn't cover.
+ */
+
+// 5270:134 / 5181:85 — the Collections and Tags section "+": Figma's 16 grid,
+// arms running 5..11, so the plus draws 6x6 inside the 16px box at stroke 1.5.
+export const AddIcon = (p) => (
+  <I {...FIGMA_16} {...p}>
+    <path d="M8 5V8M8 8V11M8 8H5M8 8H11" />
+  </I>
+)
+
+// 5181:220 — the "+" on + New. Its own 8 grid with the arms running edge to
+// edge, so it draws the full 8x8 at stroke 1.5. Figma clips it to a circle of
+// r4; the square viewBox clips the same four tips to within a fraction of a
+// pixel, so the cap shape is the comp's.
+export const AddLgIcon = (p) => (
+  <I size={8} viewBox="0 0 8 8" strokeWidth={1.5} {...p}>
+    <path d="M4 0V4M4 4V8M4 4H0M4 4H8" />
+  </I>
+)
+
 export const ChevronIcon = ({ dir = 'down', ...p }) => {
   const rot = { down: 0, up: 180, left: 90, right: -90 }[dir]
   return (
@@ -92,6 +117,20 @@ export const ChevronIcon = ({ dir = 'down', ...p }) => {
   )
 }
 
+// 5270:253 — Figma's chevron-down-small, on its own 20 grid: 6.67x3.17 drawn
+// at stroke 1.5. ChevronIcon above is left alone for the drawer's select.
+export const ChevronSmallIcon = ({ dir = 'down', style, ...p }) => (
+  <I
+    size={20}
+    viewBox="0 0 20 20"
+    strokeWidth={1.5}
+    style={dir === 'right' ? { transform: 'rotate(-90deg)', ...style } : style}
+    {...p}
+  >
+    <path d="M6.66667 8.33333L9.70537 11.372C9.86809 11.5348 10.1319 11.5348 10.2946 11.372L13.3333 8.33333" />
+  </I>
+)
+
 export const SidebarIcon = (p) => (
   <I {...p}>
     <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" />
@@ -99,9 +138,12 @@ export const SidebarIcon = (p) => (
   </I>
 )
 
+// 5181:210 — not the three bare rules this used to draw: Figma rings the bars
+// in a circle, on an 18 grid at stroke 1.25 (lighter than the set's 1.5). The
+// circle runs 4..14, so the glyph draws 10x10 inside the 18px box.
 export const FilterIcon = (p) => (
-  <I {...p}>
-    <path d="M5 7h14M7.5 12h9M10.5 17h3" />
+  <I size={18} viewBox="0 0 18 18" strokeWidth={1.25} {...p}>
+    <path d="M7.24324 9.27027H10.7568M6.43243 7.51351H11.5676M8.05405 11.027H9.94595M14 9C14 11.7614 11.7614 14 9 14C6.23858 14 4 11.7614 4 9C4 6.23858 6.23858 4 9 4C11.7614 4 14 6.23858 14 9Z" />
   </I>
 )
 
@@ -131,11 +173,13 @@ export const NoteIcon = (p) => (
   </I>
 )
 
+// 5269:551 — the footer's settings control. Figma draws the sliders upright,
+// not on their side: two 24-grid tracks running y 7..17, knob low on the left
+// and high on the right, so the pair draws 12x10 at stroke 1.5.
 export const SlidersIcon = (p) => (
-  <I {...p}>
-    <path d="M5 8h8M17 8h2M5 16h2M11 16h8" />
-    <circle cx="15" cy="8" r="2" />
-    <circle cx="9" cy="16" r="2" />
+  <I size={24} strokeWidth={1.5} {...p}>
+    <path d="M8 17V12M8 12C6.895 12 6 11.1609 6 10.125C6 9.08906 6.895 8.25 8 8.25M8 12C9.105 12 10 11.1609 10 10.125C10 9.08906 9.105 8.25 8 8.25M8 8.25V7" />
+    <path d="M16 13.25V7M16 13.25C17.105 13.25 18 14.0891 18 15.125C18 16.1609 17.105 17 16 17C14.895 17 14 16.1609 14 15.125C14 14.0891 14.895 13.25 16 13.25Z" />
   </I>
 )
 

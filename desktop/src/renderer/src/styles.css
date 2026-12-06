@@ -645,7 +645,7 @@ select {
 .seg button.is-active {
   background: rgba(98, 98, 98, 0.4);
   padding: 6px;
-  color: #e0e0e0;
+  color: var(--status-text); /* mist/300 #e0e0e0 (5181:215) */
 }
 [data-theme='light'] .seg {
   background: var(--surface);
@@ -698,6 +698,9 @@ select {
   height: 32px;
   border-radius: 10px;
   background: var(--chrome-fill);
+  /* 5181:223 strokes this the same as the segmented control beside it; the box
+     stays 32 because the border eats 1px of Figma's 6px inset. */
+  border: 1px solid var(--chrome-line);
   color: var(--text-dim);
   transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
 }
@@ -1311,6 +1314,13 @@ select {
 }
 .empty-btn svg {
   flex: none;
+  /* `.empty svg` above dresses the plain empty states' chest — an 18px bottom
+     margin and a muted fill. Both leak onto these two button glyphs: the margin
+     rode the flex centring and pushed each icon 9px above its label, and the
+     fill overrode the button's own colour, so the comp's volt link (5201:944,
+     #CCFF00) and grey tray (5201:955, #888888) both rendered #494949. */
+  margin: 0;
+  color: inherit;
 }
 .empty-btn:hover {
   background: var(--chrome-fill-hover);

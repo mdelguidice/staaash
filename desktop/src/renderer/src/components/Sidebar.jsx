@@ -5,8 +5,8 @@ import {
   HeartIcon,
   ArchiveIcon,
   TrashIcon,
-  PlusIcon,
-  ChevronIcon,
+  AddIcon,
+  ChevronSmallIcon,
   HelpIcon,
   SlidersIcon,
   DotsIcon
@@ -81,7 +81,7 @@ export default function Sidebar({
         <div className="sb-label">
           <span>Collections</span>
           <button aria-label="New collection" title="New collection" onClick={() => setNewCollection('')}>
-            <PlusIcon size={16} />
+            <AddIcon />
           </button>
         </div>
         {visibleCollections.map((c) => {
@@ -131,13 +131,13 @@ export default function Sidebar({
           <span>Tags</span>
           <span style={{ display: 'flex', gap: 2 }}>
             <button aria-label="New tag" title="New tag" onClick={() => setNewTag('')}>
-              <PlusIcon size={16} />
+              <AddIcon />
             </button>
             <button
               aria-label={tagsOpen ? 'Collapse tags' : 'Expand tags'}
               onClick={() => setTagsOpen((v) => !v)}
             >
-              <ChevronIcon size={13} dir={tagsOpen ? 'down' : 'right'} />
+              <ChevronSmallIcon dir={tagsOpen ? 'down' : 'right'} />
             </button>
           </span>
         </div>
@@ -201,7 +201,7 @@ export default function Sidebar({
             </span>
           </span>
           <button aria-label="Open settings" title="Settings (⌘,)" onClick={onOpenSettings}>
-            <SlidersIcon size={16} />
+            <SlidersIcon />
           </button>
         </div>
       </div>

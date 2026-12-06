@@ -1,4 +1,4 @@
-import { FilterIcon, PlusIcon, SunIcon, MoonIcon } from './Icons.jsx'
+import { FilterIcon, AddLgIcon, SunIcon, MoonIcon } from './Icons.jsx'
 
 export default function Topbar({
   title,
@@ -33,12 +33,12 @@ export default function Topbar({
           {count > 0 ? `• ${count.toLocaleString()} bookmark${count === 1 ? '' : 's'}` : '• Nothing bookmarked'}
         </span>
         <button className="tb-filter" aria-label="Filter">
-          <FilterIcon size={10} />
+          <FilterIcon />
         </button>
       </div>
 
       <button className="btn-new" onClick={onNew}>
-        <PlusIcon size={8} strokeWidth="2.4" />
+        <AddLgIcon />
         New
       </button>
 
