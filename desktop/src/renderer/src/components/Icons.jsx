@@ -189,3 +189,40 @@ export const ChestIcon = (p) => (
     <path d="M12 6v-.5" />
   </I>
 )
+
+/**
+ * Empty-state action icons (5205:8). Figma authors these two on its own
+ * non-square grids — 14x12 for the link, 14x11 for the import tray — so they
+ * are kept at those dimensions rather than squeezed onto the 16 or 24 grid and
+ * cropped. Stroke 1.5 is the set's weight at this render size.
+ */
+const FigmaIcon = ({ w, h, children, ...rest }) => (
+  <svg
+    width={w}
+    height={h}
+    viewBox={`0 0 ${w} ${h}`}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...rest}
+  >
+    {children}
+  </svg>
+)
+
+// 5201:944 — the chain link on "Paste a URL".
+export const LinkIcon = (p) => (
+  <FigmaIcon w={14} h={12} {...p}>
+    <path d="M5.71565 10.1438L5.60547 10.2531C4.60232 11.249 2.97589 11.249 1.97273 10.2531L1.75236 10.0344C0.749215 9.03855 0.749208 7.42395 1.75236 6.42811L3.89928 4.29688C4.90244 3.30104 6.52885 3.30104 7.53201 4.29688L7.7524 4.51561C8.17214 4.93235 8.41623 5.45733 8.48475 6.00003M5.51528 6.00003C5.58377 6.54267 5.82791 7.06772 6.24764 7.48439L6.46797 7.70312C7.47113 8.69896 9.09759 8.69896 10.1007 7.70312L12.2476 5.57189C13.2508 4.57605 13.2508 2.96147 12.2476 1.96563L12.0273 1.74688C11.0241 0.75104 9.39768 0.75104 8.39453 1.74688L8.28439 1.85626" />
+  </FigmaIcon>
+)
+
+// 5201:955 — the tray-and-arrow on "Import bookmarks".
+export const ImportIcon = (p) => (
+  <FigmaIcon w={14} h={11} {...p}>
+    <path d="M13 3.48276V8.75862C13 9.44423 12.4192 10 11.7027 10H2.2973C1.58082 10 1 9.44423 1 8.75862V2.24138C1 1.55578 1.58082 1 2.2973 1H4.56757M13 1H10.2432C8.45206 1 7 2.38946 7 4.10345V7.36207M9.43243 5.03448L7 7.36207L4.56757 5.03448" />
+  </FigmaIcon>
+)

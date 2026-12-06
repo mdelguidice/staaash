@@ -493,6 +493,7 @@ export default function App() {
               question={looksLikeQuestion(query)}
               asking={askState?.status === 'thinking'}
               onNew={openCapture}
+              onImport={() => setIgImportOpen(true)}
             />
           ) : layout === 'gallery' ? (
             <Gallery

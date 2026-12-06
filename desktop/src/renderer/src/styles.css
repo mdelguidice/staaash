@@ -1212,6 +1212,80 @@ select {
   color: var(--text-secondary);
   font-size: 13.5px;
 }
+/* Figma sets the empty state's text column at 384 (5201:233, 5201:937) and
+   hangs the action row off the same edge, so the two read as one block. The
+   cap also gives the copy a measure it had none of before. */
+.empty > div {
+  max-width: 384px;
+}
+.empty > div.has-actions {
+  width: 384px;
+}
+
+/* ── Empty-state actions — 5205:8 ── */
+.empty-actions {
+  display: flex;
+  gap: 8px;
+  /* 20px off the body line's box: Figma's text frame carries 10px of slack
+     below the copy and the row sits 10px under that frame (5206:367). */
+  margin-top: 20px;
+}
+.empty-btn {
+  flex: 1 0 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  /* 188x42 (5201:938). Figma strokes inside the box, so 9px plus the 1px
+     border is its 10px. The icon side is 4px tighter than the label side,
+     exactly as drawn — optical centring for a glyph lighter than the text. */
+  height: 42px;
+  padding: 9px 15px 9px 11px;
+  border-radius: var(--radius-ui);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.28px;
+  background: var(--chrome-fill);
+  border: 1px solid var(--chrome-line);
+  color: var(--text-secondary);
+  transition: background-color var(--dur-micro) ease, border-color var(--dur-micro) ease,
+    transform var(--dur-micro) var(--ease-out);
+}
+.empty-btn svg {
+  flex: none;
+}
+.empty-btn:hover {
+  background: var(--chrome-fill-hover);
+  border-color: var(--chrome-line-strong);
+}
+.empty-btn:active {
+  transform: scale(0.96);
+}
+.empty-btn.is-primary {
+  background: rgba(204, 255, 0, 0.1);
+  border-color: rgba(166, 208, 2, 0.1);
+  color: var(--volt);
+}
+.empty-btn.is-primary:hover {
+  background: rgba(204, 255, 0, 0.16);
+  border-color: rgba(185, 233, 0, 0.22);
+}
+/* Light theme flips the volt button solid, exactly as the top bar's + New does
+   (see .btn-new below): a 10% volt wash over white leaves #ccff00 text at
+   about 1.1:1, which is unreadable. Figma only draws the dark theme, so this
+   has no comp to match — it follows the app's own light-mode precedent. */
+[data-theme='light'] .empty-btn.is-primary {
+  background: var(--volt);
+  color: var(--ink-on-volt);
+  border-color: transparent;
+}
+[data-theme='light'] .empty-btn.is-primary:hover {
+  background: var(--volt-deep);
+  border-color: transparent;
+}
 
 /* ── Ask Staaash bar ── */
 .ask-blur {

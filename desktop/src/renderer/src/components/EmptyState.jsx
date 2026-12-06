@@ -1,6 +1,6 @@
-import { ChestIcon } from './Icons.jsx'
+import { ChestIcon, LinkIcon, ImportIcon } from './Icons.jsx'
 
-export default function EmptyState({ view, query, question, asking, onNew }) {
+export default function EmptyState({ view, query, question, asking, onNew, onImport }) {
   let heading = 'Nothing staaashed yet'
   let sub = 'Press N to save your first link, or drag one in.'
   if (asking) {
@@ -31,12 +31,29 @@ export default function EmptyState({ view, query, question, asking, onNew }) {
     sub = 'New saves that fit this collection will land here.'
   }
 
+  // The actions belong to the first-run state the design draws (5181:25841) —
+  // an empty Everything with nothing typed. A filtered view that happens to be
+  // empty is a different message, and "Paste a URL" would not answer it.
+  const firstRun = !asking && !query && view.type === 'library' && view.key === 'everything'
+
   return (
     <div className="empty">
-      <div>
+      <div className={firstRun ? 'has-actions' : undefined}>
         <ChestIcon />
         <h2>{heading}</h2>
         <p>{sub}</p>
+        {firstRun && (
+          <div className="empty-actions">
+            <button className="empty-btn is-primary" onClick={onNew}>
+              <LinkIcon />
+              Paste a URL
+            </button>
+            <button className="empty-btn" onClick={onImport}>
+              <ImportIcon />
+              Import bookmarks
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
