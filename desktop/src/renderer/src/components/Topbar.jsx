@@ -31,9 +31,14 @@ export default function Topbar({
           • {count.toLocaleString()} bookmark{count === 1 ? '' : 's'}
         </span>
         <button className="tb-filter" aria-label="Filter">
-          <FilterIcon size={18} />
+          <FilterIcon size={10} />
         </button>
       </div>
+
+      <button className="btn-new" onClick={onNew}>
+        <PlusIcon size={8} strokeWidth="2.4" />
+        New
+      </button>
 
       <div className="seg" role="tablist" aria-label="View layout">
         <button
@@ -53,11 +58,6 @@ export default function Topbar({
           List
         </button>
       </div>
-
-      <button className="btn-new" onClick={onNew}>
-        <PlusIcon size={9} strokeWidth="2.4" />
-        New
-      </button>
 
       <button
         className="tb-icon-btn"

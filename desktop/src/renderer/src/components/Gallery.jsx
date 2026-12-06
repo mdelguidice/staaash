@@ -224,13 +224,13 @@ function Card({
             }}
             title={`Open ${saveSource(b)}`}
           >
-            <Favicon bookmark={b} size={10} radius={3} />
+            <Favicon bookmark={b} size={8} radius={3} />
             <span className="card-domain">{saveSource(b)}</span>
             <ExtLinkIcon className="card-extlink" size={9} />
           </a>
         ) : (
           <span className="card-source">
-            <Favicon bookmark={b} size={10} radius={3} />
+            <Favicon bookmark={b} size={8} radius={3} />
             <span className="card-domain">{saveSource(b)}</span>
           </span>
         )}

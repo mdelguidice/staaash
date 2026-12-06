@@ -215,7 +215,7 @@ The light theme redefines these same tokens under `[data-theme='light']` (Ash Pa
 ## Layout
 
 - **Frame:** a 264px sidebar (20px side padding) beside a main column. The sidebar collapses by sliding off to the left; the top bar then insets its toggle 62px to clear the window's traffic lights.
-- **Top bar:** 70px tall, 20px padding, draggable as the window title bar. Title and count on the left; Gallery/List, + New and theme on the right.
+- **Top bar:** 70px tall, 20px padding, draggable as the window title bar. Title and count on the left; + New, Gallery/List and theme on the right (Figma's order, 5181:212 — + New at 1216, the segmented control at 1282, the trailing slot at 1388, which the app spends on the theme toggle).
 - **Content:** 20px padding top and sides, 140px at the bottom so the floating Ask bar never covers the last row.
 - **Gallery:** a masonry grid of uniform-width columns; each card keeps its image's native aspect ratio.
 - **Floating layers, bottom up:** the Ask bar sits 16px from the bottom over an 86px blur band. The bulk bar floats 88px up, and the answer panel 78px up. Toasts drop in at the top centre.

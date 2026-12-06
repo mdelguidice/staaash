@@ -78,7 +78,7 @@ export default function Sidebar({
         <div className="sb-label">
           <span>Collections</span>
           <button aria-label="New collection" title="New collection" onClick={() => setNewCollection('')}>
-            <PlusIcon size={13} />
+            <PlusIcon size={16} />
           </button>
         </div>
         {visibleCollections.map((c) => {
@@ -128,7 +128,7 @@ export default function Sidebar({
           <span>Tags</span>
           <span style={{ display: 'flex', gap: 2 }}>
             <button aria-label="New tag" title="New tag" onClick={() => setNewTag('')}>
-              <PlusIcon size={13} />
+              <PlusIcon size={16} />
             </button>
             <button
               aria-label={tagsOpen ? 'Collapse tags' : 'Expand tags'}
@@ -174,7 +174,7 @@ export default function Sidebar({
                   {!active && (
                     <span
                       className="sb-dot"
-                      style={{ width: 6, height: 6, margin: 0, background: hashColor(t.id) }}
+                      style={{ width: 4, height: 4, margin: 0, background: hashColor(t.id) }}
                     />
                   )}
                   <span>{t.name}</span>
