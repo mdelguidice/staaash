@@ -1218,8 +1218,63 @@ select {
 .empty > div {
   max-width: 384px;
 }
-.empty > div.has-actions {
+
+/* ── Empty state, first run — 5206:366 ──
+   Only this state is drawn. Figma centres the block between the header bar's
+   70 and the Ask bar's 728, which puts its top at 249.17 against the comp's
+   250. .content insets 20 at the top and reserves 140 at the bottom for the
+   bar, so the container reaches back over both to sit on that same axis. */
+.empty.is-first-run {
+  height: calc(100% + 96px);
+  margin-top: -20px;
+  margin-bottom: -76px;
+}
+.empty.is-first-run > div {
   width: 384px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.empty-illo {
+  display: block;
+  /* 5201:501 — the design's own dimensions, left unrounded. */
+  width: 175.88px;
+  height: 172.666px;
+}
+.empty.is-first-run .empty-text {
+  width: 100%;
+  padding: 20px 0 10px; /* 5206:367 */
+}
+.empty.is-first-run h2 {
+  /* 5201:233 — the first-run heading is Instrument Sans at 16, not the 28px
+     display italic that the other empty states keep. */
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: 1.28px;
+  color: var(--text);
+}
+.empty.is-first-run p {
+  /* 5201:937 — the same cream at 64%, which is how the design dims it rather
+     than reaching for a second colour.
+
+     nowrap is load-bearing. At 12px this sentence tracks out to 384.01px
+     inside a 384px column, so it wraps to two lines over a hundredth of a
+     pixel and drags the whole block 7.5px up. Figma fits it because its text
+     node is fixed at 384 and does not reflow. */
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 0.96px;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0.64;
+}
+.empty.is-first-run .empty-actions {
+  width: 100%;
+  margin-top: 0; /* the column's 10px gap carries it */
 }
 
 /* ── Empty-state actions — 5205:8 ── */

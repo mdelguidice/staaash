@@ -70,7 +70,10 @@ export default function Sidebar({
             >
               <Icon className="sb-ico" size={17} />
               <span className="sb-row-name">{name}</span>
-              {key !== 'trash' || count > 0 ? <span className="sb-count">{(count ?? 0).toLocaleString()}</span> : null}
+              {/* Figma's empty screen (5181:25841) carries no count on any row,
+                  so a zero is drawn as absence rather than as "0" — the rule
+                  Trash already followed, now the whole list's. */}
+              {count > 0 ? <span className="sb-count">{count.toLocaleString()}</span> : null}
             </button>
           )
         })}
@@ -193,7 +196,9 @@ export default function Sidebar({
         <div className="sb-status">
           <span className="sb-status-pill">
             <span className="sb-status-dot" aria-hidden="true" />
-            <span className="sb-status-text">Stored locally · {savedCount.toLocaleString()} saved</span>
+            <span className="sb-status-text">
+              Stored locally · {savedCount > 0 ? `${savedCount.toLocaleString()} saved` : 'nothing saved'}
+            </span>
           </span>
           <button aria-label="Open settings" title="Settings (⌘,)" onClick={onOpenSettings}>
             <SlidersIcon size={16} />

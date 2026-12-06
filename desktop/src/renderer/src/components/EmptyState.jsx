@@ -1,8 +1,9 @@
 import { ChestIcon, LinkIcon, ImportIcon } from './Icons.jsx'
+import chestIllustration from '../assets/empty-chest.svg'
 
 export default function EmptyState({ view, query, question, asking, onNew, onImport }) {
-  let heading = 'Nothing staaashed yet'
-  let sub = 'Press N to save your first link, or drag one in.'
+  let heading = 'This is your staaash'
+  let sub = 'Paste any link and Staaash captures it — title, image, and all.'
   if (asking) {
     heading = 'Asking staaash'
     sub = 'Claude is reading your library. The answer appears below.'
@@ -31,17 +32,24 @@ export default function EmptyState({ view, query, question, asking, onNew, onImp
     sub = 'New saves that fit this collection will land here.'
   }
 
-  // The actions belong to the first-run state the design draws (5181:25841) —
-  // an empty Everything with nothing typed. A filtered view that happens to be
-  // empty is a different message, and "Paste a URL" would not answer it.
+  // Only the first-run state is drawn in Figma (5181:25841) — an empty
+  // Everything with nothing typed. The filtered empties keep their own
+  // message, the small muted chest and the display face, because the design
+  // has nothing to say about them and "Paste a URL" would not answer them.
   const firstRun = !asking && !query && view.type === 'library' && view.key === 'everything'
 
   return (
-    <div className="empty">
-      <div className={firstRun ? 'has-actions' : undefined}>
-        <ChestIcon />
-        <h2>{heading}</h2>
-        <p>{sub}</p>
+    <div className={`empty${firstRun ? ' is-first-run' : ''}`}>
+      <div>
+        {firstRun ? (
+          <img className="empty-illo" src={chestIllustration} alt="" />
+        ) : (
+          <ChestIcon />
+        )}
+        <div className="empty-text">
+          <h2>{heading}</h2>
+          <p>{sub}</p>
+        </div>
         {firstRun && (
           <div className="empty-actions">
             <button className="empty-btn is-primary" onClick={onNew}>

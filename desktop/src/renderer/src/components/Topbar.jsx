@@ -27,8 +27,10 @@ export default function Topbar({
       </button>
       <div className="tb-title">
         <h1>{title}</h1>
+        {/* 5181:26020 — an empty library reads "Nothing bookmarked" rather
+            than "0 bookmarks". */}
         <span className="tb-sub">
-          • {count.toLocaleString()} bookmark{count === 1 ? '' : 's'}
+          {count > 0 ? `• ${count.toLocaleString()} bookmark${count === 1 ? '' : 's'}` : '• Nothing bookmarked'}
         </span>
         <button className="tb-filter" aria-label="Filter">
           <FilterIcon size={10} />
